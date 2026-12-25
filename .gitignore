@@ -1,0 +1,33 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Photos : elles peuvent montrer des visages ou des plaques
+photos-privees/
+
+# Flutter et Android
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.gradle/
+local.properties
+build/
+
+# Java (Quarkus)
+target/
+.quarkus/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Éditeurs et systèmes
+.idea/
+.vscode/
+*.iml
+.DS_Store
