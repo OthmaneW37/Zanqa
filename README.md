@@ -1,6 +1,8 @@
 # Zanqa
 
-Zanqa permet aux Casablancais de signaler en photo un problème de leur quartier (nid-de-poule, fuite, lampadaire en panne, déchets), puis **mesure en combien de temps il est vraiment réparé**, sans dépendre des déclarations de la mairie.
+**Zanqa te défend.** Les Casablancais photographient les problèmes de leur rue. Si quelqu'un y a un accident, Zanqa retrouve les photos du même trou prises par d'autres habitants et prépare un dossier de preuves pour la victime.
+
+> Aujourd'hui, une victime doit prouver seule que la rue était dangereuse. Avec Zanqa, tout le quartier l'a déjà prouvé avant l'accident.
 
 Projet d'innovation de fin d'année, Université Côte d'Azur, par Othmane, Rayane et Siham.
 
@@ -8,8 +10,9 @@ Projet d'innovation de fin d'année, Université Côte d'Azur, par Othmane, Raya
 
 ## Sommaire
 
+- [Un exemple](#un-exemple)
 - [Ce qui rend Zanqa différent](#ce-qui-rend-zanqa-différent)
-- [Le parcours d'un problème](#le-parcours-dun-problème)
+- [De la photo au dossier](#de-la-photo-au-dossier)
 - [Architecture](#architecture)
 - [Données](#données)
 - [Appels de l'API](#appels-de-lapi)
@@ -19,71 +22,78 @@ Projet d'innovation de fin d'année, Université Côte d'Azur, par Othmane, Raya
 - [Travailler à trois sur le dépôt](#travailler-à-trois-sur-le-dépôt)
 - [À trancher](#à-trancher)
 
+## Un exemple
+
+Personnages et dates fictifs.
+
+1. **3 mars :** Salma photographie un trou à Maârif. Zanqa scelle la photo et l'aide à prévenir la Commune.
+2. **21 mars :** Youssef photographie le même trou. L'IA le reconnaît et relie les deux photos.
+3. **12 avril :** Karim y casse sa roue à moto et prend une photo.
+4. **Ensuite :** Zanqa lui indique que ce trou est connu depuis 40 jours, photographié par 2 habitants, avec 1 envoi déclaré à la Commune. Il prépare son dossier PDF : chronologie, photos comparées, carte, trace de l'envoi et pièces manquantes.
+
 ## Ce qui rend Zanqa différent
 
-Signaler un problème en photo, le faire reconnaître par une IA et l'afficher sur une carte existe déjà, y compris à Casablanca. En revanche, nous n'avons trouvé aucun outil qui estime le vrai délai de réparation à partir de passages d'habitants, avec sa marge d'erreur. Cette recherche reste à compléter dans Google Scholar et les bases de brevets.
+Signaler un problème en photo existe déjà, y compris à Casablanca. Chercher d'anciens signalements pour une victime existe aussi, par exemple avec [Fixtyer](https://fixtyer.co.uk/guides/how-to-claim-for-pothole-damage) au Royaume-Uni. Ce que nous voulons apporter, c'est la preuve elle-même. Nous n'avons trouvé aucun outil qui réunit ces trois éléments automatiquement :
 
-Le principe : un problème vu le 3 et absent le 17 a été réparé entre ces deux dates. En combinant tous ces intervalles, y compris les problèmes encore ouverts, on obtient un délai et une marge d'erreur (statistiques de survie avec censure par intervalle).
+1. **C'est le même trou.** L'IA compare des photos prises par des personnes différentes.
+2. **La date est fiable.** Chaque photo est scellée dès la prise de vue.
+3. **Le service a été averti.** Zanqa garde la trace de l'envoi.
 
-Une première simulation, **sur des données fictives** (60 problèmes suivis 42 jours, 4 vérifications demandées par jour, 300 essais par ligne), donne :
+Cette recherche reste à compléter dans Google Scholar et les bases de brevets.
 
-| Vrai délai médian | Délai affiché avec les seuls problèmes déclarés « réglés » | Délai estimé par Zanqa | Intervalle à 90 % typique |
-|---:|---:|---:|---:|
-| 10 jours | 17 jours | 9 jours | 7 à 13 jours |
-| 20 jours | 22 jours | 20 jours | 15 à 27 jours |
-| 40 jours | 28 jours | 44 jours | 32 à 76 jours |
-| 60 jours | 30 jours | 74 jours | 44 à 141 jours |
+### Ce que le sceau prouve, et ce qu'il ne prouve pas
 
-Pour les réparations très lentes, six semaines de suivi ne suffisent pas : l'estimation devient trop haute et très large.
+- **Il prouve** que la photo n'a pas changé depuis son scellement et qu'elle existait au plus tard à l'heure de réception.
+- **Il ne prouve pas** que la scène est vraie. L'heure et la position du téléphone peuvent être faussées, et on peut photographier un écran.
+- **Sans réseau,** la photo est signée tout de suite, mais seule l'heure de réception est sûre. Le dossier affiche donc les deux heures séparément.
+- **Zanqa pourrait être soupçonné de modifier son propre journal.** Un horodatage par un organisme indépendant répondrait à cette objection. C'est une amélioration prévue, pas un élément de la première version.
 
-## Le parcours d'un problème
+Zanqa prépare un dossier. Il ne donne pas de conseil juridique, ne remplace pas un constat et ne promet aucune indemnisation. La partie juridique doit encore être relue par un juriste.
 
-1. **Signaler.** L'habitant prend une photo. Le téléphone lit la position et floute les visages et les plaques, puis l'IA propose un type de problème. L'habitant corrige si besoin.
-2. **Envoyer.** Zanqa indique le bon service et prépare le message. L'habitant l'envoie lui-même.
-3. **Revoir.** Zanqa propose à un habitant une tournée courte, qui passe par les lieux non revus depuis longtemps.
-4. **Comparer.** L'ancienne photo s'affiche en calque pour reprendre le même cadrage. L'IA répond « réparé », « toujours là » ou « impossible à dire ».
-5. **Mesurer.** Zanqa calcule le délai réel et sa marge d'erreur.
-6. **Publier.** La carte affiche une fourchette, par exemple « réparé en 12 à 20 jours », et la date du dernier passage.
+## De la photo au dossier
+
+1. **Prendre la photo.** Elle se prend dans l'application, jamais depuis la galerie. Le téléphone calcule l'empreinte de l'original, floute une copie, puis signe les deux empreintes ensemble.
+2. **Sceller.** Le serveur reçoit la copie floutée et les empreintes, ajoute l'heure de réception et les inscrit dans un journal où rien ne s'efface.
+3. **Reconnaître.** L'IA propose un type et l'habitant confirme toujours : au premier test, elle a trouvé la catégorie attendue pour 9 photos sur 13.
+4. **Prévenir.** Zanqa prépare le message. L'habitant l'envoie lui-même et peut ajouter une preuve, comme le numéro de réclamation.
+5. **Relier.** Zanqa cherche les photos proches, l'IA compare le trou et le décor, puis le regroupement décide. En cas de doute, la photo reste à part.
+6. **Défendre.** La victime déclare un accident. L'agent lui demande ce qui manque, retrouve l'histoire du trou et prépare le PDF, qu'elle relit avant de s'en servir.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
     subgraph app["Application Flutter (Android)"]
-        direction LR
         e1["Signaler<br/>Siham"]
-        e2["Vérifier<br/>Rayane"]
-        e3["Carte et délais<br/>Othmane"]
-        k["Modules Kotlin<br/>floutage, caméra avec calque,<br/>envoi différé"]
+        e2["Carte et histoire du trou<br/>Rayane"]
+        e3["Prévenir, J'ai eu un accident<br/>Othmane"]
+        k["Modules Kotlin<br/>caméra et signature, floutage,<br/>coffre pour l'original"]
     end
     subgraph api["API Java (Quarkus, LangChain4j)"]
-        direction LR
-        a1["signaler/"]
-        a2["verifier/"]
-        a3["mesurer/"]
+        a1["sceller/"]
+        a2["relier/"]
+        a3["defendre/"]
     end
-    ia["Modèle d'IA<br/>analyse des photos"]
+    ia["Modèle d'IA<br/>photos et agent"]
     db[("PostgreSQL + PostGIS")]
     st[("Photos floutées<br/>stockage privé")]
-    calc["Calcul des délais<br/>Python, chaque nuit"]
 
-    app -->|"photos déjà floutées"| api
+    app -->|"copie floutée et empreintes"| api
+    api -->|"sceau, histoire du trou, dossier PDF"| app
     api <--> ia
     api <--> db
     api <--> st
-    calc <--> db
 ```
 
-Il y a une seule application et une seule API, mais le code est rangé par fonction : `signaler/`, `verifier/` et `mesurer/`. Chaque fonction écrit seulement dans ses propres tables et lit celles des autres.
+Il y a une seule application et une seule API. Le code est rangé par fonction : `sceller/`, `relier/` et `defendre/`. Chaque fonction écrit seulement dans ses propres tables et lit celles des autres.
 
 | Partie | Technologie | Pourquoi |
 |---|---|---|
-| Application | Flutter | Un seul code pour le téléphone et la carte publique sur le web |
-| Fonctions du téléphone | Kotlin, intégré dans Flutter | Caméra avec calque, floutage et envoi différé demandent un accès direct au téléphone |
-| IA sur le téléphone | LiteRT | Les visages et les plaques sont floutés avant que la photo parte |
+| Application | Flutter | Un seul code pour l'application et la carte publique sur le web |
+| Fonctions du téléphone | Kotlin, intégré dans Flutter | Caméra, signature de la photo et conservation de l'original demandent un accès direct au téléphone |
+| IA sur le téléphone | LiteRT | Visages et plaques sont floutés avant que la photo parte |
 | API et agents | Java, Quarkus, LangChain4j | Les images partent vers le modèle depuis le même code |
-| Données | PostgreSQL avec PostGIS, photos en stockage privé | Recherche des problèmes proches et des limites d'arrondissement |
-| Calcul des délais | Python, NumPy, SciPy | La simulation existante est déjà écrite ainsi |
+| Données | PostgreSQL avec PostGIS, photos en stockage privé | Recherche des trous proches et des limites d'arrondissement |
 
 Les modules Kotlin ne fonctionnent que sur Android : le pilote se fait donc sur Android.
 
@@ -93,10 +103,9 @@ Ces dossiers n'existent pas encore. Ils seront créés à l'étape 1.
 
 ```text
 app/              Application Flutter
-  lib/            Écrans : signaler/, verifier/, mesurer/
+  lib/            Écrans : sceller/, relier/, defendre/
   android/        Modules Kotlin
-api/              API Java : signaler/, verifier/, mesurer/
-mesure-delais/    Calcul des délais et simulation, en Python
+api/              API Java : sceller/, relier/, defendre/
 reconnaissance/   Consignes de l'IA et tests sur photos
 routage/          Quel service traite quel problème à Casablanca
 ```
@@ -105,118 +114,129 @@ routage/          Quel service traite quel problème à Casablanca
 
 | Table | Contenu principal | Règle | Créée par |
 |---|---|---|---|
-| `signalement` | type, gravité, position, arrondissement, date, service, message envoyé ou non | Le délai se compte depuis le signalement, car la date d'apparition est inconnue | Siham |
-| `photo` | photo floutée, date de prise, version du modèle de floutage | La photo non floutée ne quitte pas le téléphone | Siham |
-| `passage` | signalement, date, photo, verdict, confiance, origine | Jamais modifié ni effacé : une correction ajoute une ligne | Rayane |
-| `mission` | signalement à revoir, habitant, échéance, résultat | Un refus ou une absence est aussi enregistré | Rayane |
-| `estimation` | type, zone, délai médian, borne basse, borne haute, nombre de cas, date du calcul | Recalculable à tout moment depuis les passages | Othmane |
+| `signalement` | habitant, type confirmé, gravité, position et sa précision, arrondissement | L'identité de l'habitant n'apparaît jamais dans un dossier | Siham |
+| `photo` | copie floutée, empreintes de l'original et de la copie, signature, heure du téléphone, heure de réception | L'original ne quitte pas le téléphone | Siham |
+| `journal` | empreinte, date, empreinte de la ligne précédente | On ajoute, on ne modifie jamais | Siham |
+| `trou` | position estimée, type, première et dernière photo, état | Un trou réparé est clos ; s'il revient, c'est un nouveau trou | Rayane |
+| `lien` | photo, trou, score, décision, raison, version de la méthode | Trois décisions : même trou, autre trou, doute | Rayane |
+| `envoi` | signalement, service, canal, date, état, justificatif | Trois états : préparé, envoi déclaré, réception prouvée | Othmane |
+| `accident` | victime, date, position, photos, réponses à l'agent | Privé, supprimable par la victime | Othmane |
+| `dossier` | accident, preuves retenues, version, empreinte du PDF | Figé : un ajout crée une nouvelle version | Othmane |
 
-Trois règles protègent la mesure :
+Trois règles protègent la victime :
 
-- **Le statut « réparé » n'est jamais saisi à la main.** Il se déduit des passages.
-- **L'origine de chaque passage est notée :** habitant ou contrôle. Les contrôles de l'équipe servent à vérifier la méthode et n'entrent jamais dans son calcul.
-- **« Impossible à dire » reste une vraie réponse.** Elle ne compte ni comme réparé, ni comme toujours là.
+- **Le doute reste dehors.** Une photo classée « doute » n'entre pas dans le dossier, car une fausse preuve est pire qu'une preuve absente.
+- **Les mots suivent les faits.** Sans accusé de réception, le dossier écrit « envoi déclaré », jamais « service prévenu ».
+- **L'agent n'invente rien.** Chaque phrase du dossier renvoie à une photo, un envoi ou une réponse de la victime.
 
 ## Appels de l'API
 
 | Appel | Rôle | Construit par |
 |---|---|---|
-| `POST /photos` | Reçoit la photo déjà floutée, rend un identifiant | Siham |
+| `POST /photos` | Reçoit la copie floutée et les empreintes, rend le sceau | Siham |
 | `POST /photos/{id}/analyse` | Propose type, gravité, confiance et question | Siham |
-| `POST /signalements` | Crée le signalement, rend le service et le canal | Siham |
-| `GET /missions` | Tournée de lieux à revoir près de l'habitant | Rayane |
-| `POST /signalements/{id}/passages` | Ajoute une photo de vérification, rend le verdict | Rayane |
-| `GET /signalements` | Liste filtrée par zone, type et statut déduit | Othmane |
-| `GET /signalements/{id}/doublons` | Problèmes proches du même type, que l'habitant confirme ou non | Othmane |
-| `GET /delais` | Délai médian, marge et nombre de cas, par type et par zone | Othmane |
-| `POST /assistant` | Répond à l'habitant en appelant les fonctions des trois parties | Les trois |
+| `POST /signalements` | Crée le signalement confirmé par l'habitant | Siham |
+| `GET /photos/{id}/verification` | Dit si la photo correspond encore à son sceau | Siham |
+| `GET /trous` | Trous visibles dans une zone de la carte | Rayane |
+| `GET /trous/{id}` | Histoire du trou : photos, dates, scores | Rayane |
+| `POST /photos/{id}/liens` | Compare la photo aux trous proches et la rattache | Rayane |
+| `POST /signalements/{id}/envois` | Rend le service et le message, puis enregistre l'envoi | Othmane |
+| `POST /accidents` | Déclare un accident et cherche le trou | Othmane |
+| `POST /accidents/{id}/messages` | Dialogue avec l'agent sur les pièces manquantes | Othmane |
+| `POST /accidents/{id}/dossiers` | Crée une version figée du PDF | Othmane |
 
 ## Types de problèmes
+
+Le pilote se limite aux défauts qui causent des accidents : nid-de-poule, chaussée dégradée et regard sans plaque. Les autres types restent signalables, sans dossier.
 
 | Type reconnu sur la photo | Entrée du tableau des services |
 |---|---|
 | `nid_de_poule`, `chaussee_degradee` | `voirie` |
 | `fuite_eau` | `fuite_eau` |
-| `assainissement` | `assainissement` |
+| `assainissement` (dont le regard sans plaque) | `assainissement` |
 | `eclairage_public` | `eclairage_public` |
 | `dechets` | `dechets`, ou `encombrants_gravats` si l'habitant le précise |
 | `autre_nuisance` | `domaine_public`, `espaces_verts` ou `autre`, au choix de l'habitant |
 
-Le bruit et les animaux errants ne se reconnaissent pas sur une photo. Il est proposé de les laisser hors du pilote.
-
 ## Répartition du travail
 
-Chacun construit une fonction complète, de l'écran à l'IA et aux chiffres, et touche ainsi à toutes les matières du master.
+Chacun construit une fonction complète, en Flutter, Kotlin et Java, et a une tâche dans chaque matière du master.
 
-| | Siham : signaler | Rayane : vérifier | Othmane : mesurer |
+- **Siham, sceller :** de la prise de vue à une photo datée, dont toute modification se voit.
+- **Rayane, relier :** des photos de plusieurs personnes à l'histoire d'un seul et même trou.
+- **Othmane, défendre :** de l'envoi au service jusqu'au dossier PDF de la victime.
+
+| Matière | Siham : sceller | Rayane : relier | Othmane : défendre |
 |---|---|---|---|
-| **Écrans Flutter** | Photo, type proposé, lieu, message | Missions et tournée | Carte, fiche, page des délais |
-| **Kotlin** | Floutage sur le téléphone | Caméra avec l'ancienne photo en calque | Envoi différé quand le réseau manque |
-| **Agents Java, LangChain4j** | Reconnaître le problème, préparer le message | Comparer avant et après | Répondre aux questions sur les délais |
-| **Implémentation matérielle du ML** | Choisir et alléger le modèle de floutage | Vérifier qu'il reste précis une fois allégé | Mesurer vitesse et mémoire |
-| **Recherche heuristique** | Définir les règles de la tournée | Écrire l'algorithme de tournée | Le comparer à un ordre simple |
-| **IA réactives** | Simuler des habitants qui signalent | Simuler des habitants qui vérifient | Simuler les réparations et leur vrai délai |
-| **Stratégie** | Utilisateurs et vie privée | Concurrents et partenaires | Coûts et modèle économique |
-| **Résultat à prouver** | Taux d'erreur de la reconnaissance | Taux d'erreur du verdict | Délai estimé contre délai réel |
+| **Flutter avec IA** | Écran « Signaler » | Carte et histoire du trou | Écrans « Prévenir » et « J'ai eu un accident » |
+| **Mobile avancé et IA en Kotlin** | Caméra, empreinte et signature | Floutage sur le téléphone | Coffre pour l'original, envoi au retour du réseau |
+| **Agents en Java, LangChain4j** | Proposer le type de problème | Comparer deux photos et expliquer le score | Interroger la victime et rédiger le dossier |
+| **Implémentation matérielle du ML** | Vérifier qu'aucun visage n'est oublié | Choisir et alléger le modèle de floutage | Mesurer vitesse et mémoire sur téléphone |
+| **Recherche heuristique** | Fixer les règles : distance, date, type | Écrire le regroupement des photos par trou | Compter les faux liens face à la règle des 15 mètres |
+| **IA réactives** | Simuler des habitants qui photographient | Simuler des trous qui apparaissent, grandissent, sont réparés | Simuler des accidents |
+| **Stratégie et IA en entreprise** | Habitants et vie privée | Concurrents | Qui paie : assureurs ou avocats partenaires |
+| **Question pour le jury** | Une photo modifiée est-elle toujours repérée ? | Relie-t-on les bonnes photos, avec très peu de faux liens ? | Un juriste trouve-t-il le dossier utilisable ? |
 
-### Siham : signaler
+La simulation sert à produire des milliers de positions et de dates dont la bonne réponse est connue, pour régler le regroupement avant d'avoir assez de photos réelles.
 
-- [ ] Créer les tables `signalement` et `photo`, puis les trois appels de l'API
-- [ ] Construire l'écran Flutter, de la photo au message
+### Siham : sceller
+
+- [ ] Créer les tables `signalement`, `photo` et `journal`, puis leurs appels
+- [ ] Construire l'écran « Signaler » en Flutter
+- [ ] Écrire en Kotlin la caméra, l'empreinte et la signature
+- [ ] Reprendre les consignes de reconnaissance dans LangChain4j
+- [ ] Écrire la vérification d'une photo contre son sceau
+- [ ] Tester avec des photos recadrées, retouchées et réenregistrées
+
+### Rayane : relier
+
+- [ ] Créer les tables `trou` et `lien`, puis leurs appels
+- [ ] Construire en Flutter la carte et l'histoire d'un trou
 - [ ] Écrire en Kotlin le floutage des visages et des plaques
-- [ ] Reprendre les consignes de reconnaissance dans LangChain4j, avec les 7 types de problèmes
-- [ ] Trouver l'arrondissement et le bon service à partir du tableau des services
-- [ ] Mesurer les erreurs de l'IA sur les photos du terrain
+- [ ] Chercher les trous proches avec PostGIS, puis comparer les photos
+- [ ] Écrire le regroupement, avec la décision « doute »
+- [ ] Mesurer les bons liens et les faux liens sur les photos du terrain
 
-### Rayane : vérifier
+### Othmane : défendre
 
-- [ ] Créer les tables `passage` et `mission`, puis les deux appels de l'API
-- [ ] Construire l'écran Flutter des missions
-- [ ] Écrire en Kotlin la caméra avec l'ancienne photo en calque
-- [ ] Écrire la comparaison de deux photos, avec ses trois verdicts
-- [ ] Programmer la rotation des lieux, puis la tournée la plus courte
-- [ ] Comparer les verdicts de l'IA à ceux d'un humain, avec et sans calque
-
-### Othmane : mesurer
-
-- [ ] Créer la table `estimation`, puis les trois appels de l'API
-- [ ] Construire en Flutter la carte, la fiche et la page des délais
-- [ ] Écrire en Kotlin l'envoi différé des photos prises sans réseau
-- [ ] Transformer la simulation en module de calcul, testé sur des délais connus
-- [ ] Donner à l'assistant l'accès aux délais, avec leur marge d'erreur
-- [ ] Comparer les délais estimés aux relevés de contrôle
+- [ ] Créer les tables `envoi`, `accident` et `dossier`, puis leurs appels
+- [ ] Construire en Flutter « Prévenir » et « J'ai eu un accident »
+- [ ] Écrire en Kotlin le coffre de l'original et l'envoi au retour du réseau
+- [ ] Trouver le service et le canal à partir du tableau des services
+- [ ] Écrire l'agent qui demande les pièces manquantes, puis le PDF
+- [ ] Faire relire cinq dossiers fictifs par un juriste
 
 ### À trois
 
 - [ ] Installer le socle : projet Flutter, API Java, base et mise en ligne
-- [ ] Écrire le protocole de terrain et recruter un petit groupe d'habitants
-- [ ] Partager les passages de contrôle à parts égales
-- [ ] Tester sur plusieurs téléphones Android
-- [ ] Rédiger le rapport et répéter la démonstration
+- [ ] Photographier les défauts du terrain, chacun avec son téléphone
+- [ ] Tester le parcours complet sur plusieurs téléphones Android
 
 ## Étapes
 
 | Étape | Siham | Rayane | Othmane | Terminé quand |
 |---|---|---|---|---|
-| 1. Poser le socle | Tables et appels de « signaler » | Tables et appels de « vérifier » | Table et appels de « mesurer » | L'API répond avec des données fictives |
-| 2. Lancer le terrain | 20 problèmes à suivre | 20 problèmes à suivre | 20 problèmes à suivre | Chaque problème a une première photo et une position |
-| 3. Construire l'indispensable | Écran, reconnaissance, service | Écran, comparaison, rotation | Carte, calcul des délais | Un problème va du signalement au délai affiché |
-| 4. Ajouter Kotlin et l'IA du téléphone | Floutage | Caméra avec calque | Envoi différé | Les trois modules marchent sur un vrai Android |
-| 5. Enrichir si le temps le permet | Habitants simulés | Tournée optimisée | Assistant sur les délais | Chaque ajout a un test ou un chiffre |
-| 6. Mesurer et présenter | Erreurs de reconnaissance | Erreurs de verdict | Délai estimé contre délai réel | Rapport relu et démonstration répétée |
+| 1. Poser le socle, à trois | Tables et appels de « sceller » | Tables et appels de « relier » | Tables et appels de « défendre » | L'API répond avec des données fictives |
+| 2. Réunir les photos, à trois | Chaque défaut, premier passage | Les mêmes défauts, un autre jour | Les mêmes défauts, un troisième jour | Environ 50 défauts ont trois photos de trois téléphones |
+| 3. Construire l'indispensable | Photo scellée | Deux photos reliées | PDF simple | Une démonstration va de la photo au dossier |
+| 4. Ajouter l'important | Reconnaissance du type | Floutage et regroupement | Agent et pièces manquantes | Le parcours marche sur un vrai Android |
+| 5. Enrichir si le temps le permet | Horodatage indépendant | Simulation animée | Envoi sans réseau | Chaque ajout a un test ou un chiffre |
+| 6. Mesurer et présenter, à trois | Test des photos modifiées | Bons et faux liens | Relecture par un juriste | Chaque question pour le jury a une réponse |
 
-Le terrain commence avant que l'application soit finie, car c'est la seule étape qu'on ne peut pas accélérer. Un formulaire et un dossier de photos privé suffisent pour les premiers relevés.
+Les photos de terrain commencent dès la première étape, avec l'appareil photo habituel, car le regroupement ne peut pas se tester sans elles. Il faut y ajouter des pièges : des trous voisins qui se ressemblent. La méthode à battre est simple : relier toutes les photos du même type à moins de 15 mètres.
 
 ## Travailler à trois sur le dépôt
 
-- Une branche par tâche, par exemple `signaler/ecran-photo`, puis une pull request vers la branche principale.
+- Une branche par tâche, par exemple `sceller/ecran-signaler`, puis une pull request vers `main`.
 - Les relectures tournent : Siham relit Rayane, Rayane relit Othmane, Othmane relit Siham.
 - Un changement de table ou d'appel de l'API se décide à trois, car il touche tout le monde.
-- **Ce dépôt est public.** N'y mettez ni clé d'API, ni mot de passe, ni photo de terrain montrant un visage ou une plaque. Avant l'étape 4, floutez les photos à la main ou cadrez sans personne ni plaque.
+- Le regroupement des photos est le cœur du projet : Rayane l'explique aux deux autres, car le jury peut interroger n'importe qui.
+- **Ce dépôt est public.** N'y mettez ni clé d'API, ni mot de passe, ni photo de terrain non vérifiée, ni donnée d'accident réel. Avant que le floutage fonctionne, prenez des photos sans personne ni plaque.
 
 ## À trancher
 
-- **Date de rendu :** elle fixe la durée du terrain, donc tout le calendrier.
-- **Présence à Casablanca :** qui peut faire les relevés, et combien de fois par semaine ?
-- **Prénoms :** qui préfère signaler, vérifier ou mesurer ? Ils s'échangent sans changer le découpage.
-- **Vie privée :** quelle formalité auprès de la CNDP s'applique, si les photos floutées partent vers un service d'IA hors du Maroc ?
+- **Date de rendu :** elle fixe ce qui reste possible après l'indispensable.
+- **Terrain :** qui est à Casablanca, et quel quartier choisir ? Un seul suffit pour commencer.
+- **Juriste :** quel professeur de droit ou avocat peut relire les dossiers fictifs ?
+- **Prénoms :** qui préfère sceller, relier ou défendre ? Ils s'échangent sans changer le découpage.
+- **Vie privée :** quelle formalité auprès de la CNDP s'applique, si Zanqa garde des données d'accident et envoie des photos floutées à un service d'IA hors du Maroc ?
