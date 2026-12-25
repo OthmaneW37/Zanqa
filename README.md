@@ -6,10 +6,20 @@
 
 Projet d'innovation de fin d'année, Université Côte d'Azur, par Othmane, Rayane et Siham.
 
-> **État du projet :** conception. Ce dépôt contient l'architecture et la répartition du travail. Le code de l'application n'est pas encore écrit.
+> **État du projet :** conception. Ce dépôt contient le cadrage, l'architecture et la répartition du travail. Le code de l'application n'est pas encore écrit.
+
+## Comprendre et cadrer
+
+| Document | À quoi il sert | État |
+|---|---|---|
+| [1. État de l'art](docs/1-etat-de-l-art.md) | Articles, brevets et droit : ce qui existe, ce qui est nouveau | Fait, à compléter dans Google Scholar et Espacenet |
+| [2. Interviews](docs/2-interviews.md) | Guide, questions et [grille](docs/grille-interviews.csv) | Guide prêt, 9 entretiens à mener |
+| [3. Cahier des charges](docs/3-cahier-des-charges.md) | Utilisateurs, fonctions, limites, critères de réussite | À valider à trois |
+| [4. Version minimale](docs/4-version-minimale.md) | Ce qui doit marcher le jour de la soutenance | À valider à trois |
 
 ## Sommaire
 
+- [Comprendre et cadrer](#comprendre-et-cadrer)
 - [Un exemple](#un-exemple)
 - [Ce qui rend Zanqa différent](#ce-qui-rend-zanqa-différent)
 - [De la photo au dossier](#de-la-photo-au-dossier)
@@ -39,7 +49,7 @@ Signaler un problème en photo existe déjà, y compris à Casablanca. Chercher 
 2. **La date est fiable.** Chaque photo est scellée dès la prise de vue.
 3. **Le service a été averti.** Zanqa garde la trace de l'envoi.
 
-Cette recherche reste à compléter dans Google Scholar et les bases de brevets.
+Prises une par une, ces preuves existent déjà ailleurs. C'est leur réunion pour une victime que nous défendons : voir l'[état de l'art](docs/1-etat-de-l-art.md).
 
 ### Ce que le sceau prouve, et ce qu'il ne prouve pas
 
@@ -57,7 +67,7 @@ Zanqa prépare un dossier. Il ne donne pas de conseil juridique, ne remplace pas
 3. **Reconnaître.** L'IA propose un type et l'habitant confirme toujours : au premier test, elle a trouvé la catégorie attendue pour 9 photos sur 13.
 4. **Prévenir.** Zanqa prépare le message. L'habitant l'envoie lui-même et peut ajouter une preuve, comme le numéro de réclamation.
 5. **Relier.** Zanqa cherche les photos proches, l'IA compare le trou et le décor, puis le regroupement décide. En cas de doute, la photo reste à part.
-6. **Défendre.** La victime déclare un accident. L'agent lui demande ce qui manque, retrouve l'histoire du trou et prépare le PDF, qu'elle relit avant de s'en servir.
+6. **Défendre.** La victime déclare un accident. L'agent lui demande ce qui manque, retrouve l'histoire du trou et prépare le PDF, qu'elle relit avant de s'en servir. Le PDF rappelle aussi les étapes à suivre, dont la saisine du gouverneur avant toute action contre une commune.
 
 ## Architecture
 
@@ -99,13 +109,14 @@ Les modules Kotlin ne fonctionnent que sur Android : le pilote se fait donc sur 
 
 ### Organisation prévue du dépôt
 
-Ces dossiers n'existent pas encore. Ils seront créés à l'étape 1.
+Sauf `docs/`, ces dossiers n'existent pas encore. Ils seront créés à l'étape 1.
 
 ```text
 app/              Application Flutter
   lib/            Écrans : sceller/, relier/, defendre/
   android/        Modules Kotlin
 api/              API Java : sceller/, relier/, defendre/
+docs/             Cadrage du projet (existe déjà)
 reconnaissance/   Consignes de l'IA et tests sur photos
 routage/          Quel service traite quel problème à Casablanca
 ```
